@@ -1,0 +1,18 @@
+{
+  "name": "national-wx-wire",
+  "version": "0.1.0",
+  "description": "Poll NWS text products, trim them to a configured forecast area, and send them to a wire printer hook.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "once": "node src/index.js --once",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "node-thermal-printer": "^4.6.0"
+  }
+}
