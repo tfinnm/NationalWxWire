@@ -7,9 +7,8 @@ The default configuration watches `LWX` products for Eastern Loudoun. Public for
 ## Requirements
 
 - Node.js 20 or newer.
+- Project dependencies installed with `npm install`.
 - A real NWS API `User-Agent` with contact information. Set this in `config/default.json` or with `NWW_USER_AGENT`.
-
-No runtime npm packages are required.
 
 ## Run
 
@@ -53,14 +52,22 @@ Key fields:
 - `products.wwa.vtecCodes`: optional VTEC phenomena/significance filters such as `SV.W`, `TO.W`, or `FF.A`. Leave empty to include all configured WWA product types.
 - `products.rwr.primarySections`: RWR section headings to keep, defaulting to `WASHINGTON METRO`.
 - `products.rwr.alwaysIncludeSections`: RWR sections always kept, defaulting to `OTHER REGIONAL OBSERVATIONS`.
-- `processExistingOnStartup`: when `false`, the first run records currently available products in `.state/seen-products.json` and only prints products discovered after that baseline. When `true`, the first run processes the current lookback window.
+- `startupLookbackMode`: controls how products already present at startup are handled. Use `always`, `stateful`, or `never`.
 - `printing.defaultShouldPrint`: default physical-print recommendation for products without a product-specific policy.
 - `printing.products`: product-specific physical-print policies. The default config marks every product as printable except `ZFP` and `RWR`, which are limited by local time windows.
 
-The default physical-print policy forwards every trimmed product to `printToWire()`, but sets `shouldPrint` like this:
+Startup lookback modes:
 
-- `ZFP`: once in the morning window and once in the evening window.
-- `RWR`: once in the morning window.
+- `always`: process unseen products in the current `lookbackMinutes` window, even when no seen-products state exists.
+- `stateful`: if `.state/seen-products.json` exists, process unseen products; if it does not exist, baseline current products first and only process newly issued products afterward.
+- `never`: baseline products present on app startup even if state exists, then process newly issued products afterward.
+
+The old boolean `processExistingOnStartup` is still accepted for compatibility: `true` maps to `always`, and `false` maps to `stateful`.
+
+The configured physical-print policy forwards every trimmed product to `printToWire()`, but sets `shouldPrint` like this:
+
+- `ZFP`: once in the configured morning window and once in the configured evening window.
+- `RWR`: not physically printed when configured with `mode: "never"`.
 - All other configured products: every received product.
 
 Print-window history is stored in `.state/print-history.json` so the app remembers per-window limits across restarts.
@@ -74,6 +81,7 @@ $env:NWW_FORECAST_AREA_UGC = "VAZ506,VAC107"
 $env:NWW_FORECAST_AREA_NAMES = "Eastern Loudoun"
 $env:NWW_WWA_PRODUCT_TYPES = "TOR,SVR,FFW,WSW,NPW"
 $env:NWW_WWA_VTEC_CODES = "TO.W,SV.W,FF.W"
+$env:NWW_STARTUP_LOOKBACK_MODE = "never"
 ```
 
 ## Product Handling
@@ -83,6 +91,18 @@ Segmented products (`HWO`, `ZFP`, `SVS`, `SPS`, and configured WWA product types
 `RWR` uses a section handler instead of UGC matching. It keeps configured named sections, with `WASHINGTON METRO` and `OTHER REGIONAL OBSERVATIONS` enabled by default.
 
 To add another product later, add a handler under `src/handlers/` and register it in `src/productRegistry.js`.
+
+## Wire Line Wrapping
+
+NWS products arrive with source line wrapping up to 69 characters. Before sending physically printed messages through `printLineWrapped()`, [src/wirePrinter.js](src/wirePrinter.js) calls:
+
+```js
+import { unwrapNwsLineWrappedText } from './text/unlineWrap.js';
+
+const wireText = unwrapNwsLineWrappedText(productText);
+```
+
+The unwrapping function joins wrapped narrative lines back into paragraphs so they can be rewrapped to 48 characters. It preserves intentional line breaks for blank lines, product headers, UGC/VTEC lines, headlines, section headings, `$$`/`&&`, warning coded lines such as `LAT...LON`, and tabular observation rows such as RWR station data.
 
 ## Wire Printer Hook
 

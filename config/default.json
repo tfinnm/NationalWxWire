@@ -1,5 +1,5 @@
 {
-  "office": "LWX",
+  "office": "ALY",
   "apiBaseUrl": "https://api.weather.gov",
   "userAgent": "NationalWxWire/0.1 (wx@emergencysoftware.org)",
   "pollIntervalMs": 120000,
@@ -7,19 +7,19 @@
   "startupLookbackMode": "never",
   "stateFile": ".state/seen-products.json",
   "forecastArea": {
-    "name": "Eastern Loudoun",
-    "ugcCodes": ["VAZ506", "VAC107"],
-    "names": ["Eastern Loudoun"]
+    "name": "Western Rensselaer",
+    "ugcCodes": ["NYZ053"],
+    "names": ["Western Rensselaer"]
   },
   "products": {
-    "enabled": ["WWA", "HWO", "ZFP", "SVS", "SPS", "RWR"],
+    "enabled": ["HWO", "ZFP", "SVS", "SPS", "RWR"],
     "wwa": {
       "productTypes": ["CAE", "CDW", "CEM", "EQW", "EVI", "EWW", "FFW", "FLW", "FRW", "HMW", "LAE", "LEW", "NUW", "RET", "RHW", "RMT", "RWT", "SPW", "SQW", "SVR", "TOE", "TOR", "WSW"],
       "vtecCodes": [],
       "includeSegmentsWithoutVtec": true
     },
     "rwr": {
-      "primarySections": ["WASHINGTON METRO"],
+      "primarySections": ["EAST"],
       "alwaysIncludeSections": ["OTHER REGIONAL OBSERVATIONS"]
     }
   },
@@ -33,28 +33,20 @@
         "windows": [
           {
             "name": "morning",
-            "start": "05:00",
+            "start": "06:00",
             "end": "10:00",
             "maxPerWindow": 1
           },
           {
             "name": "evening",
-            "start": "17:00",
-            "end": "22:00",
+            "start": "20:00",
+            "end": "23:00",
             "maxPerWindow": 1
           }
         ]
       },
       "RWR": {
-        "mode": "windowed",
-        "windows": [
-          {
-            "name": "morning",
-            "start": "05:00",
-            "end": "10:00",
-            "maxPerWindow": 1
-          }
-        ]
+        "mode": "never"
       }
     }
   }

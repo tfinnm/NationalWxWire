@@ -1,4 +1,6 @@
 import { ThermalPrinter, PrinterTypes, CharacterSet, BreakLine } from 'node-thermal-printer';
+import { unwrapNwsLineWrappedText } from './text/unlineWrap.js';
+import { wrapTextForWire } from './text/wireWrap.js';
 
 export async function printToWire(productText, context = {}) {
   const label = [context.textProductType ?? context.productCode, context.productId].filter(Boolean).join(' ');
@@ -6,7 +8,7 @@ export async function printToWire(productText, context = {}) {
   console.log(`shouldPrint=${context.shouldPrint} expirationDate=${context.expirationDate ?? 'none'}`);
   console.log(productText);
   if(context.shouldPrint) {
-	printWire(productText);
+	printWire(unwrapNwsLineWrappedText(productText));
   }
 }
 
@@ -33,28 +35,7 @@ function printWire(wire) {
 }
 
 function printLineWrapped(printer, text, width=48) {
-  const lines = text.split(/\r?\n/);
-
-  for (let line of lines) {
-	line = line.replace(/^\s+/, '');
-
-	if (line.length <= width) {
-	  printer.println(line);
-	  continue;
-	}
-
-	let currentLine = '';
-	const words = line.split(/\s+/);
-
-	for (const word of words) {
-	  if ((currentLine + (currentLine ? ' ' : '') + word).length > width) {
-		printer.println(currentLine.trimStart());
-		currentLine = word;
-	  } else {
-		currentLine += (currentLine ? ' ' : '') + word;
-	  }
-	}
-
-	if (currentLine) printer.println(currentLine.trimStart());
+  for (const line of wrapTextForWire(text, width)) {
+	printer.println(line);
   }
 }
